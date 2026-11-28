@@ -1,0 +1,116 @@
+openapi: "3.0.3"
+info:
+  title: "Acme Cloud Billing & Platform API"
+  version: "2.4.1"
+  description: "Production SaaS tenant, billing, deployment, and webhook API."
+servers:
+  - url: "https://api.acme-cloud.local"
+paths:
+  /api/v1/tenants:
+    get:
+      summary: "List active customer tenants"
+      parameters:
+        - name: "region"
+          in: "query"
+        - name: "cursor"
+          in: "query"
+      responses:
+        "200":
+          description: "Tenant list"
+  /api/v1/invoices:
+    get:
+      summary: "List billing invoices"
+      parameters:
+        - name: "tenant_id"
+          in: "query"
+        - name: "status"
+          in: "query"
+      responses:
+        "200":
+          description: "Invoice list"
+  /api/v1/deployments:
+    get:
+      summary: "List cluster deployments"
+      parameters:
+        - name: "cluster"
+          in: "query"
+        - name: "namespace"
+          in: "query"
+      responses:
+        "200":
+          description: "Deployment status"
+  /api/v1/webhooks:
+    post:
+      summary: "Register event webhook"
+      responses:
+        "201":
+          description: "Webhook registered"
+  /api/v1/audit-logs:
+    get:
+      summary: "Fetch tenant audit trail"
+      parameters:
+        - name: "since"
+          in: "query"
+      responses:
+        "200":
+          description: "Audit entries"
+  /api/v1/api-keys:
+    get:
+      summary: "List scoped service API keys"
+      responses:
+        "200":
+          description: "API keys"
+components:
+  schemas:
+    Tenant:
+      type: "object"
+      properties:
+        tenant_id:
+          type: "string"
+        slug:
+          type: "string"
+        plan_tier:
+          type: "string"
+        region:
+          type: "string"
+        billing_account_id:
+          type: "string"
+    Invoice:
+      type: "object"
+      properties:
+        invoice_id:
+          type: "string"
+        tenant_id:
+          type: "string"
+        amount_cents:
+          type: "integer"
+        currency:
+          type: "string"
+        status:
+          type: "string"
+    Deployment:
+      type: "object"
+      properties:
+        deployment_id:
+          type: "string"
+        cluster:
+          type: "string"
+        namespace:
+          type: "string"
+        image_digest:
+          type: "string"
+        replicas:
+          type: "integer"
+    AuditLog:
+      type: "object"
+      properties:
+        event_id:
+          type: "string"
+        actor:
+          type: "string"
+        action:
+          type: "string"
+        resource:
+          type: "string"
+        ip_address:
+          type: "string"

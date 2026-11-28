@@ -1,0 +1,78 @@
+# MirageGate Configuration Example
+# Zero-LLM Cost-Asymmetry Tarpit & Cryptographic Human-Handoff Attribution Proxy
+
+server:
+  proxy_listen: ":8080"
+  admin_listen: "127.0.0.1:8081"
+  upstream: "http://127.0.0.1:9000"
+  # Only honor X-Forwarded-For / X-Real-IP / WAF headers from these reverse-proxy CIDRs.
+  # Leave empty when exposed directly to the internet (uses RemoteAddr strictly).
+  trusted_proxies: []
+  read_timeout_ms: 10000
+  write_timeout_ms: 15000
+
+crypto:
+  # Provide >= 32 random bytes in production via MIRAGEGATE_SECRET env var
+  secret_env: "MIRAGEGATE_SECRET"
+  # Customize prefix to blend seamlessly with your production key format
+  api_key_prefix: "mg_live_"
+  jwt_issuer: "auth.internal.acme-cloud.local"
+  jwt_audience: "acme-internal-api"
+
+schema:
+  openapi_path: "examples/openapi_saas.yaml"
+  internal_domain: "internal.acme-cloud.local"
+
+gate:
+  # Trusted CIDRs that pass straight to upstream without triggering mirage
+  bypass_cidrs: []
+  bypass_paths:
+    - "/healthz"
+    - "/readyz"
+    - "/metrics"
+    - "/static/"
+  bypass_header: "X-Internal-Gateway-Verified"
+  bypass_header_value: ""
+
+  # High-confidence undocumented canary routes
+  canary_routes:
+    - "/.env"
+    - "/.git/config"
+    - "/admin/debug"
+    - "/actuator/env"
+    - "/debug/pprof"
+    - "/swagger-internal.json"
+    - "/api/v1/internal/tokens"
+    - "/api/v1/admin/config"
+
+  # GraphQL introspection checks are strictly scoped to these paths
+  graphql_paths:
+    - "/graphql"
+    - "/gql"
+    - "/api/graphql"
+
+  # Opt-in upstream WAF integration: set a non-empty value AND configure server.trusted_proxies
+  waf_shunt_header: "X-Mirage-Shunt"
+  waf_shunt_value: ""
+  detect_tampered_jwt: true
+  detect_graphql_introspection: true
+  idor_velocity_threshold: 6
+  idor_window_seconds: 30
+
+labyrinth:
+  max_depth: 6
+  min_latency_ms: 8
+  max_latency_ms: 35
+  records_per_page: 12
+  session_ttl_minutes: 120
+  # Reference model pricing for conservative attacker economics telemetry
+  attacker_model_name: "Frontier Reasoning ($3/$15 per 1M)"
+  attacker_input_usd_per_1m: 3.00
+  attacker_output_usd_per_1m: 15.00
+  attacker_system_prompt_tokens: 1800
+  attacker_reasoning_tokens_per_turn: 420
+  attacker_context_cap_tokens: 128000
+
+telemetry:
+  ecs_output_path: ""
+  max_events_in_memory: 2000

@@ -1,0 +1,21 @@
+# Build outputs
+/miragegate
+/bin/
+/dist/
+/out/
+
+# Coverage & profiling
+*.out
+*.prof
+*.test
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

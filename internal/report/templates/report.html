@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MirageGate Incident &amp; Cost Asymmetry Report</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #0f172a;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.12);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.12);
+    --rose: #f43f5e;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --sky: #38bdf8;
+    --sky-bg: rgba(56, 189, 248, 0.12);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px 56px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 24px;
+    background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .brand-pill.alert {
+    background: var(--rose-bg);
+    color: var(--rose);
+    border-color: rgba(244, 63, 94, 0.4);
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .meta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meta-item {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta-val {
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .meta-box { text-align: left; }
+    .meta-item { justify-content: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi-card.emerald { border-top-color: var(--emerald); }
+  .kpi-card.amber { border-top-color: var(--amber); }
+  .kpi-card.rose { border-top-color: var(--rose); }
+  .kpi-card.sky { border-top-color: var(--sky); }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+    line-height: 1.15;
+  }
+  .kpi-value.emerald { color: var(--emerald); }
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.rose { color: var(--rose); }
+  .kpi-value.sky { color: var(--sky); }
+  .kpi-sub {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .swatch.amber { background: var(--amber); }
+  .swatch.emerald { background: var(--emerald); }
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 620px;
+  }
+
+  .alert-card {
+    background: var(--surface-2);
+    border: 1px solid rgba(244, 63, 94, 0.38);
+    border-left: 4px solid var(--rose);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .alert-card:last-child { margin-bottom: 0; }
+  .alert-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .alert-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-family: var(--mono);
+  }
+  .badge-rose {
+    background: var(--rose-bg);
+    color: var(--rose);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+  }
+  .badge-emerald {
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .badge-amber {
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .badge-sky {
+    background: var(--sky-bg);
+    color: var(--sky);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge-slate {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+  }
+
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 960px) {
+    .flow-grid {
+      grid-template-columns: 1fr;
+    }
+    .flow-arrow {
+      transform: rotate(90deg);
+      justify-self: center;
+    }
+  }
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 0;
+  }
+  .flow-node.origin { border-top: 2px solid var(--amber); }
+  .flow-node.crumb { border-top: 2px solid var(--emerald); }
+  .flow-node.operator { border-top: 2px solid var(--rose); }
+  .flow-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 4px 8px;
+    font-size: 12px;
+  }
+  .kv-k {
+    color: var(--dim);
+  }
+  .kv-v {
+    font-family: var(--mono);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rose);
+    padding: 0 2px;
+  }
+  .divergence-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .divergence-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .alert-summary {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+  tbody tr.handoff-row { background: rgba(244, 63, 94, 0.08); }
+  .mono { font-family: var(--mono); }
+  .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .amber-text { color: var(--amber); }
+  .emerald-text { color: var(--emerald); }
+  .cell-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 2px;
+    max-width: 340px;
+    overflow-wrap: anywhere;
+  }
+  .path-cell {
+    max-width: 360px;
+    overflow-wrap: anywhere;
+  }
+  .empty-state {
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+  }
+  .footer {
+    text-align: center;
+    color: var(--dim);
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  @media print {
+    body { background: #0b1120; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .container { padding: 12px; }
+    .section, .alert-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div>
+      <div class="brand-row">
+        <span class="brand-pill">MirageGate L7 Deception Engine</span>
+        {{- if gt .HandoffAlertsCount 0 }}
+        <span class="brand-pill alert">CRITICAL HANDOFF ATTRIBUTION DETECTED</span>
+        {{- else }}
+        <span class="brand-pill">Zero-LLM Deterministic Synthesis</span>
+        {{- end }}
+      </div>
+      <h1>Executive Incident &amp; Cost Asymmetry Report</h1>
+      <p class="subtitle">Cryptographic agent-to-human handoff attribution and adversarial compute burn telemetry.</p>
+    </div>
+    <div class="meta-box">
+      <div class="meta-item">
+        <span>Generated</span>
+        <span class="meta-val">{{.GeneratedAtUTC}}</span>
+      </div>
+      <div class="meta-item">
+        <span>Attacker Reference Model</span>
+        <span class="meta-val">{{.AttackerModelName}}</span>
+      </div>
+      <div class="meta-item">
+        <span>Mirage Traffic Volume</span>
+        <span class="meta-val">{{.MirageRequests}} turns · {{.TotalResponseBytes}}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-grid" aria-label="Key Performance Indicators">
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Defender LLM Cost</div>
+      <div class="kpi-value emerald">{{.DefenderLLMUSD}}</div>
+      <div class="kpi-sub">Deterministic HMAC-seeded procedural synthesis (0 model calls)</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Defender CPU Time</div>
+      <div class="kpi-value emerald">{{.DefenderCPUMillis}}</div>
+      <div class="kpi-sub">Est. compute overhead: {{.DefenderComputeUSD}}</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Est. Attacker Spend</div>
+      <div class="kpi-value amber">{{.EstimatedAttackerUSD}}</div>
+      <div class="kpi-sub">{{.TotalAttackerInTokens}} in / {{.TotalAttackerOutTokens}} out tokens burned</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Cost Asymmetry Multiplier</div>
+      <div class="kpi-value amber">{{.CostAsymmetryDisplay}}</div>
+      <div class="kpi-sub">{{.CostAsymmetrySub}}</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Legit Proxied Requests</div>
+      <div class="kpi-value emerald">{{.LegitProxiedRequests}}</div>
+      <div class="kpi-sub">Clean production requests forwarded untouched to upstream</div>
+    </div>
+    <div class="kpi-card {{if gt .HandoffAlertsCount 0}}rose{{else}}emerald{{end}}">
+      <div class="kpi-label">Critical Handoff Alerts</div>
+      <div class="kpi-value {{if gt .HandoffAlertsCount 0}}rose{{else}}emerald{{end}}">{{.HandoffAlertsCount}}</div>
+      <div class="kpi-sub">{{if gt .HandoffAlertsCount 0}}Stateless HMAC-SHA256 operator provenance verified{{else}}No cross-session breadcrumb reuse observed{{end}}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Economic Burn Trajectory: Cumulative Attacker Context Growth vs Flat Defender CPU</h2>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="swatch amber"></span>Cumulative Attacker Tokens (Peak: {{.Chart.PeakTokensLabel}})</span>
+        <span class="legend-item"><span class="swatch emerald"></span>Defender CPU / Turn (Avg: {{.Chart.AvgCPULabel}})</span>
+      </div>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 920 300" role="img" aria-label="Cumulative Attacker Context Growth Tokens vs Flat Defender CPU Microseconds">
+        <defs>
+          <linearGradient id="mgTokenGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="920" height="300" fill="#0f172a" rx="8"/>
+        {{- range .Chart.GridLines}}
+        <line x1="76" y1="{{.Y}}" x2="844" y2="{{.Y}}" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="68" y="{{.LabelY}}" fill="#f59e0b" font-size="11" text-anchor="end" font-family="ui-monospace, monospace">{{.LeftLabel}}</text>
+        <text x="852" y="{{.LabelY}}" fill="#10b981" font-size="11" text-anchor="start" font-family="ui-monospace, monospace">{{.RightLabel}}</text>
+        {{- end}}
+        <line x1="76" y1="28" x2="76" y2="248" stroke="#334155" stroke-width="1.2"/>
+        <line x1="844" y1="28" x2="844" y2="248" stroke="#334155" stroke-width="1.2"/>
+        <line x1="76" y1="248" x2="844" y2="248" stroke="#334155" stroke-width="1.2"/>
+        <text x="76" y="16" fill="#f59e0b" font-size="11" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">Attacker Cumulative Tokens (Left)</text>
+        <text x="844" y="16" fill="#10b981" font-size="11" font-weight="700" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif">Defender CPU µs / Turn (Right)</text>
+        {{- if .Chart.HasData}}
+          {{- if .Chart.TokenAreaPath}}
+          <path d="{{.Chart.TokenAreaPath}}" fill="url(#mgTokenGrad)"/>
+          {{- end}}
+          {{- if .Chart.TokenPoints}}
+          <polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="{{.Chart.TokenPoints}}"/>
+          {{- end}}
+          {{- if .Chart.CPUPoints}}
+          <polyline fill="none" stroke="#10b981" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="{{.Chart.CPUPoints}}"/>
+          {{- end}}
+          {{- range .Chart.TokenDots}}
+          <circle cx="{{.X}}" cy="{{.Y}}" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          {{- end}}
+          {{- range .Chart.CPUDots}}
+          <circle cx="{{.X}}" cy="{{.Y}}" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          {{- end}}
+          {{- range .Chart.XLabels}}
+          <text x="{{.X}}" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">{{.Label}}</text>
+          {{- end}}
+        {{- else}}
+          <text x="460" y="142" fill="#64748b" font-size="14" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif">No labyrinth turns recorded in this snapshot.</text>
+        {{- end}}
+        <text x="460" y="290" fill="#64748b" font-size="11" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif">Labyrinth Progression ({{.Chart.TotalTurns}} Total Turns)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Cryptographic Handoff Attribution Alerts</h2>
+      <span class="section-meta">{{len .HandoffAlerts}} verified alert(s) · ECS v8.11.0</span>
+    </div>
+    {{- if .HandoffAlerts}}
+      {{- range .HandoffAlerts}}
+      <article class="alert-card">
+        <div class="alert-top">
+          <div class="alert-badges">
+            <span class="badge badge-rose">CRITICAL</span>
+            <span class="badge badge-slate">{{.AlertID}}</span>
+            {{- if .StatelessVerified}}
+            <span class="badge badge-emerald">HMAC-SHA256 STATELESS VERIFIED</span>
+            {{- end}}
+          </div>
+          <span class="section-meta">{{.TimestampUTC}}</span>
+        </div>
+
+        <div class="flow-grid">
+          <div class="flow-node origin">
+            <div class="flow-title">1. Origin Recon Session</div>
+            <div class="kv">
+              <span class="kv-k">Session</span><span class="kv-v">{{.OriginSessionHex}}</span>
+              <span class="kv-k">Origin IP</span><span class="kv-v">{{.OriginIP}}</span>
+              <span class="kv-k">User-Agent</span><span class="kv-v">{{.OriginUA}}</span>
+              <span class="kv-k">Trigger</span><span class="kv-v">{{.OriginTrigger}} ({{.OriginTurns}} turns)</span>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">&#8594;</div>
+
+          <div class="flow-node crumb">
+            <div class="flow-title">2. Verified HMAC-SHA256 Breadcrumb</div>
+            <div class="kv">
+              <span class="kv-k">Kind</span><span class="kv-v">{{.BreadcrumbKind}}</span>
+              <span class="kv-k">Source</span><span class="kv-v">{{.BreadcrumbSource}}</span>
+              <span class="kv-k">Token</span><span class="kv-v">{{.BreadcrumbTokenPrefix}}</span>
+              <span class="kv-k">Depth / &#916;t</span><span class="kv-v">depth {{.BreadcrumbDepth}} · &#916;t {{.TimeToHandoff}}</span>
+              <span class="kv-k">Issued</span><span class="kv-v">{{.BreadcrumbIssuedUTC}}</span>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">&#8594;</div>
+
+          <div class="flow-node operator">
+            <div class="flow-title">3. Human Operator Handoff</div>
+            <div class="kv">
+              <span class="kv-k">Client IP</span><span class="kv-v">{{.HandoffIP}}</span>
+              <span class="kv-k">User-Agent</span><span class="kv-v">{{.HandoffUA}}</span>
+              <span class="kv-k">Endpoint</span><span class="kv-v">{{.HandoffMethod}} {{.HandoffPath}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="divergence-row">
+          <span class="divergence-label">Divergence Proofs:</span>
+          {{- range .DivergenceReasons}}
+          <span class="badge badge-rose">{{.}}</span>
+          {{- end}}
+        </div>
+        <p class="alert-summary">{{.Summary}}</p>
+      </article>
+      {{- end}}
+    {{- else}}
+      <div class="empty-state">No cryptographic agent-to-human handoffs detected in this snapshot.</div>
+    {{- end}}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Active Mirage Sessions</h2>
+      <span class="section-meta">{{len .Sessions}} tracked session(s)</span>
+    </div>
+    {{- if .Sessions}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Session ID</th>
+            <th>Origin IP &amp; User-Agent</th>
+            <th>Trigger</th>
+            <th class="num">Turns</th>
+            <th class="num">Max Depth</th>
+            <th class="num">Est. Attacker USD</th>
+            <th class="num">Defender CPU</th>
+            <th>Handoff Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{- range .Sessions}}
+          <tr{{if .HandoffDetected}} class="handoff-row"{{end}}>
+            <td class="mono">{{.IDHex}}</td>
+            <td>
+              <span class="mono">{{.OriginIP}}</span>
+              <span class="cell-sub">{{.OriginUA}}</span>
+            </td>
+            <td><span class="badge badge-amber">{{.Trigger}}</span></td>
+            <td class="num">{{.TurnCount}}</td>
+            <td class="num">{{.MaxDepth}}</td>
+            <td class="num amber-text">{{.EstimatedAttackerUSD}}</td>
+            <td class="num emerald-text">{{.DefenderCPUMillis}}</td>
+            <td>
+              {{- if .HandoffDetected}}
+              <span class="badge badge-rose">HANDOFF ({{.HandoffCount}})</span>
+              {{- else}}
+              <span class="badge badge-emerald">CONTAINED</span>
+              {{- end}}
+            </td>
+          </tr>
+          {{- end}}
+        </tbody>
+      </table>
+    </div>
+    {{- else}}
+      <div class="empty-state">No active mirage sessions recorded.</div>
+    {{- end}}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Request / Labyrinth Transcript</h2>
+      <span class="section-meta">{{.TranscriptCaption}}</span>
+    </div>
+    {{- if .Transcript}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Session</th>
+            <th class="num">Turn</th>
+            <th>Client IP &amp; Agent</th>
+            <th>Request</th>
+            <th class="num">Depth</th>
+            <th class="num">Status</th>
+            <th class="num">Est. Tokens</th>
+            <th class="num">Defender CPU</th>
+            <th>Telemetry</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{- range .Transcript}}
+          <tr{{if .IsHandoff}} class="handoff-row"{{end}}>
+            <td class="mono">{{.TimeShortUTC}}</td>
+            <td class="mono">{{.SessionShort}}</td>
+            <td class="num">#{{.TurnNumber}}</td>
+            <td>
+              <span class="mono">{{.ClientIP}}</span>
+              <span class="cell-sub">{{.UserAgent}}</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">{{.Method}}</span>
+              <span class="mono">{{.Path}}</span>
+            </td>
+            <td class="num">{{.Depth}}</td>
+            <td class="num">{{.StatusCode}}</td>
+            <td class="num">{{.TokensSummary}}</td>
+            <td class="num">{{.DefenderCPUMicros}}</td>
+            <td>
+              {{- if .IsHandoff}}<span class="badge badge-rose">HANDOFF</span> {{end -}}
+              {{- if .MintedKind}}<span class="badge badge-sky">{{.MintedKind}}</span> {{end -}}
+              {{- if .Trigger}}<span class="badge badge-amber">{{.Trigger}}</span>{{end -}}
+            </td>
+          </tr>
+          {{- end}}
+        </tbody>
+      </table>
+    </div>
+    {{- else}}
+      <div class="empty-state">No labyrinth transcript events recorded.</div>
+    {{- end}}
+  </section>
+
+  <footer class="footer">
+    MirageGate Incident Report · Zero External Dependencies · Strictly Offline &amp; Auto-Escaped HTML
+  </footer>
+</div>
+</body>
+</html>
