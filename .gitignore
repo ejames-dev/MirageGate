@@ -19,3 +19,7 @@
 Thumbs.db
 .idea/
 .vscode/
+
+# Cloudflare Workers site
+site/node_modules/
+site/.cloudflare/

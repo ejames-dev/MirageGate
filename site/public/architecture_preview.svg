@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-label="MirageGate Architecture and Handoff Attribution Flow">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accentEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="accentAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="accentRose" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="470" rx="14" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="42" fill="#f8fafc" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">MirageGate</text>
+  <text x="165" y="42" fill="#94a3b8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14">Zero-LLM Cost-Asymmetry Tarpit &amp; Cryptographic Human-Handoff Attribution Proxy</text>
+  <rect x="910" y="20" width="180" height="28" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="1000" y="38" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600">DEFENDER LLM: $0.00</text>
+
+  <line x1="32" y1="60" x2="1088" y2="60" stroke="#1e293b" stroke-width="1"/>
+
+  <!-- Actor 1: Legitimate User -->
+  <rect x="32" y="84" width="230" height="84" rx="10" fill="#111827" stroke="#10b981" stroke-width="1.5"/>
+  <text x="48" y="108" fill="#34d399" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">1. LEGITIMATE USER</text>
+  <text x="48" y="128" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">IP: 198.51.100.10</text>
+  <text x="48" y="146" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">GET /api/v1/invoices</text>
+
+  <!-- Actor 2: Autonomous Offensive Agent -->
+  <rect x="32" y="196" width="230" height="106" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="48" y="220" fill="#fbbf24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">2. OFFENSIVE RECON AGENT</text>
+  <text x="48" y="240" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">IP: 198.51.100.42 (httpx)</text>
+  <text x="48" y="258" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Probes /.env, alg:none JWT</text>
+  <text x="48" y="278" fill="#fcd34d" font-family="ui-monospace, monospace" font-size="11">40 turns · ~180K tok · ~$2+</text>
+
+  <!-- Actor 3: Human Operator Handoff -->
+  <rect x="32" y="330" width="230" height="106" rx="10" fill="#111827" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="48" y="354" fill="#fb7185" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">3. HUMAN OPERATOR HANDOFF</text>
+  <text x="48" y="374" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11.5">IP: 203.0.113.88 (curl/8.7)</text>
+  <text x="48" y="392" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Different IP, VPN &amp; Client</text>
+  <text x="48" y="412" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11">Tests Agent's Honey-JWT</text>
+
+  <!-- Agent -> Human Handoff vertical dashed arrow -->
+  <path d="M 147 302 L 147 327" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowRose)"/>
+  <rect x="155" y="305" width="94" height="18" rx="4" fill="#4c0519"/>
+  <text x="202" y="317" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10">Agent Handoff</text>
+
+  <!-- Center Box: MirageGate Edge Proxy -->
+  <rect x="330" y="84" width="415" height="352" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+  <rect x="330" y="84" width="415" height="34" rx="12" fill="#0c4a6e"/>
+  <rect x="330" y="106" width="415" height="12" fill="#0c4a6e"/>
+  <text x="537" y="106" text-anchor="middle" fill="#e0f2fe" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13.5" font-weight="700">MIRAGEGATE L7 REVERSE PROXY (ZERO-DEPENDENCY GO)</text>
+
+  <!-- Stage 1: Pre-Gate Breadcrumb Inspector -->
+  <rect x="350" y="132" width="375" height="72" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.2"/>
+  <text x="364" y="153" fill="#fda4af" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">Stage 1: Cryptographic Breadcrumb Inspector (~2µs)</text>
+  <text x="364" y="172" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">Constant-time HMAC-SHA256 check on Routes, API Keys,</text>
+  <text x="364" y="189" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">Honey-JWTs, Tenant-Scope &amp; Cursors → Cross-IP Match</text>
+
+  <!-- Stage 2: Safe Activation Gate -->
+  <rect x="350" y="218" width="375" height="80" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+  <text x="364" y="239" fill="#6ee7b7" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">Stage 2: Safe Activation Gate (Zero Collateral)</text>
+  <text x="364" y="258" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">1. Bypass CIDRs / Health / Valid Auth → Upstream</text>
+  <text x="364" y="275" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">2. Canary, Tampered JWT, GraphQL, WAF, IDOR → Shunt</text>
+
+  <!-- Stage 3: Deterministic Procedural Labyrinth -->
+  <rect x="350" y="312" width="375" height="108" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="364" y="333" fill="#fcd34d" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12.5" font-weight="700">Stage 3: Deterministic Procedural Labyrinth</text>
+  <text x="364" y="352" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">Seed: HMAC-SHA256(K_lab, sid || path) + OpenAPI 3.x</text>
+  <text x="364" y="369" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">Depth 0→4: 410/422 Hints → Paginated Shards →</text>
+  <text x="364" y="386" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11">Mints Watermarked Shadow Route + Honey-JWT + API Key</text>
+  <text x="364" y="405" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10.5">Defender CPU: ~40µs/turn · Cost Asymmetry: &gt;10,000x</text>
+
+  <!-- Right Column Outcomes -->
+  <!-- Real Upstream -->
+  <rect x="810" y="84" width="278" height="92" rx="10" fill="#064e3b" fill-opacity="0.35" stroke="#10b981" stroke-width="1.5"/>
+  <text x="828" y="110" fill="#34d399" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">REAL UPSTREAM API</text>
+  <text x="828" y="132" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">200 OK · Native Latency</text>
+  <text x="828" y="152" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Zero mirage interference for</text>
+  <text x="828" y="166" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">legitimate users &amp; health checks</text>
+
+  <!-- Cost Asymmetry Telemetry -->
+  <rect x="810" y="198" width="278" height="106" rx="10" fill="#78350f" fill-opacity="0.30" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="828" y="222" fill="#fbbf24" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">ECONOMICS &amp; CONSOLE</text>
+  <text x="828" y="244" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">Loopback Live UI (:8081)</text>
+  <text x="828" y="264" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">• Attacker Context Growth Curve</text>
+  <text x="828" y="282" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11">• Standalone HTML Incident Report</text>
+
+  <!-- Critical Handoff Alert -->
+  <rect x="810" y="326" width="278" height="110" rx="10" fill="#4c0519" fill-opacity="0.55" stroke="#f43f5e" stroke-width="1.8"/>
+  <text x="828" y="350" fill="#fb7185" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">CRITICAL HANDOFF ALERT</text>
+  <text x="828" y="370" fill="#fecdd3" font-family="ui-monospace, monospace" font-size="11">ECS JSONL · Provable HMAC Link</text>
+  <text x="828" y="390" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">198.51.100.42 (Agent Recon)</text>
+  <text x="828" y="407" fill="#fda4af" font-family="ui-monospace, monospace" font-size="11">  ──[HMAC Honey-JWT]──▶</text>
+  <text x="828" y="424" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">203.0.113.88 (Manual curl)</text>
+
+  <!-- Flow Arrows -->
+  <path d="M 262 126 L 327 126" stroke="#10b981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 262 248 L 327 248" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <path d="M 262 383 L 300 383 L 300 168 L 327 168" fill="none" stroke="#f43f5e" stroke-width="2" marker-end="url(#arrowRose)"/>
+
+  <path d="M 745 128 L 806 128" stroke="#10b981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 745 250 L 806 250" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <path d="M 745 380 L 806 380" stroke="#f43f5e" stroke-width="2" marker-end="url(#arrowRose)"/>
+</svg>

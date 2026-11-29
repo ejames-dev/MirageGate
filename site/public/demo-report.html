@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MirageGate Incident &amp; Cost Asymmetry Report</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #0f172a;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.12);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.12);
+    --rose: #f43f5e;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --sky: #38bdf8;
+    --sky-bg: rgba(56, 189, 248, 0.12);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px 56px;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 22px 24px;
+    background: linear-gradient(135deg, #111827 0%, #0f172a 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .brand-pill.alert {
+    background: var(--rose-bg);
+    color: var(--rose);
+    border-color: rgba(244, 63, 94, 0.4);
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .meta-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meta-item {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta-val {
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .meta-box { text-align: left; }
+    .meta-item { justify-content: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi-card.emerald { border-top-color: var(--emerald); }
+  .kpi-card.amber { border-top-color: var(--amber); }
+  .kpi-card.rose { border-top-color: var(--rose); }
+  .kpi-card.sky { border-top-color: var(--sky); }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+    line-height: 1.15;
+  }
+  .kpi-value.emerald { color: var(--emerald); }
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.rose { color: var(--rose); }
+  .kpi-value.sky { color: var(--sky); }
+  .kpi-sub {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 24px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .swatch.amber { background: var(--amber); }
+  .swatch.emerald { background: var(--emerald); }
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 620px;
+  }
+
+  .alert-card {
+    background: var(--surface-2);
+    border: 1px solid rgba(244, 63, 94, 0.38);
+    border-left: 4px solid var(--rose);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .alert-card:last-child { margin-bottom: 0; }
+  .alert-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .alert-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-family: var(--mono);
+  }
+  .badge-rose {
+    background: var(--rose-bg);
+    color: var(--rose);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+  }
+  .badge-emerald {
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .badge-amber {
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .badge-sky {
+    background: var(--sky-bg);
+    color: var(--sky);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge-slate {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--muted);
+    border: 1px solid var(--border-strong);
+  }
+
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 960px) {
+    .flow-grid {
+      grid-template-columns: 1fr;
+    }
+    .flow-arrow {
+      transform: rotate(90deg);
+      justify-self: center;
+    }
+  }
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 0;
+  }
+  .flow-node.origin { border-top: 2px solid var(--amber); }
+  .flow-node.crumb { border-top: 2px solid var(--emerald); }
+  .flow-node.operator { border-top: 2px solid var(--rose); }
+  .flow-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 4px 8px;
+    font-size: 12px;
+  }
+  .kv-k {
+    color: var(--dim);
+  }
+  .kv-v {
+    font-family: var(--mono);
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rose);
+    padding: 0 2px;
+  }
+  .divergence-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .divergence-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .alert-summary {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead th {
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+  tbody tr.handoff-row { background: rgba(244, 63, 94, 0.08); }
+  .mono { font-family: var(--mono); }
+  .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .amber-text { color: var(--amber); }
+  .emerald-text { color: var(--emerald); }
+  .cell-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 2px;
+    max-width: 340px;
+    overflow-wrap: anywhere;
+  }
+  .path-cell {
+    max-width: 360px;
+    overflow-wrap: anywhere;
+  }
+  .empty-state {
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+  }
+  .footer {
+    text-align: center;
+    color: var(--dim);
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  @media print {
+    body { background: #0b1120; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .container { padding: 12px; }
+    .section, .alert-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div>
+      <div class="brand-row">
+        <span class="brand-pill">MirageGate L7 Deception Engine</span>
+        <span class="brand-pill alert">CRITICAL HANDOFF ATTRIBUTION DETECTED</span>
+      </div>
+      <h1>Executive Incident &amp; Cost Asymmetry Report</h1>
+      <p class="subtitle">Cryptographic agent-to-human handoff attribution and adversarial compute burn telemetry.</p>
+    </div>
+    <div class="meta-box">
+      <div class="meta-item">
+        <span>Generated</span>
+        <span class="meta-val">2026-11-29 00:51:12 UTC</span>
+      </div>
+      <div class="meta-item">
+        <span>Attacker Reference Model</span>
+        <span class="meta-val">Frontier Reasoning ($3/$15 per 1M)</span>
+      </div>
+      <div class="meta-item">
+        <span>Mirage Traffic Volume</span>
+        <span class="meta-val">37 turns · 169.6 KB</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-grid" aria-label="Key Performance Indicators">
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Defender LLM Cost</div>
+      <div class="kpi-value emerald">$0.00</div>
+      <div class="kpi-sub">Deterministic HMAC-seeded procedural synthesis (0 model calls)</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Defender CPU Time</div>
+      <div class="kpi-value emerald">5.62 ms</div>
+      <div class="kpi-sub">Est. compute overhead: &lt;$0.000001</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Est. Attacker Spend</div>
+      <div class="kpi-value amber">$3.66</div>
+      <div class="kpi-sub">1,143,040 in / 15,540 out tokens burned</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Cost Asymmetry Multiplier</div>
+      <div class="kpi-value amber">46,880,950x</div>
+      <div class="kpi-sub">&gt;10,000x defender economic advantage</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Legit Proxied Requests</div>
+      <div class="kpi-value emerald">3</div>
+      <div class="kpi-sub">Clean production requests forwarded untouched to upstream</div>
+    </div>
+    <div class="kpi-card rose">
+      <div class="kpi-label">Critical Handoff Alerts</div>
+      <div class="kpi-value rose">1</div>
+      <div class="kpi-sub">Stateless HMAC-SHA256 operator provenance verified</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Economic Burn Trajectory: Cumulative Attacker Context Growth vs Flat Defender CPU</h2>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="swatch amber"></span>Cumulative Attacker Tokens (Peak: 1,158,580 tokens)</span>
+        <span class="legend-item"><span class="swatch emerald"></span>Defender CPU / Turn (Avg: 152.0 µs / turn)</span>
+      </div>
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 920 300" role="img" aria-label="Cumulative Attacker Context Growth Tokens vs Flat Defender CPU Microseconds">
+        <defs>
+          <linearGradient id="mgTokenGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="920" height="300" fill="#0f172a" rx="8"/>
+        <line x1="76" y1="248.0" x2="844" y2="248.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="68" y="252.0" fill="#f59e0b" font-size="11" text-anchor="end" font-family="ui-monospace, monospace">0</text>
+        <text x="852" y="252.0" fill="#10b981" font-size="11" text-anchor="start" font-family="ui-monospace, monospace">0 µs</text>
+        <line x1="76" y1="193.0" x2="844" y2="193.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="68" y="197.0" fill="#f59e0b" font-size="11" text-anchor="end" font-family="ui-monospace, monospace">300.0k</text>
+        <text x="852" y="197.0" fill="#10b981" font-size="11" text-anchor="start" font-family="ui-monospace, monospace">1.5 ms</text>
+        <line x1="76" y1="138.0" x2="844" y2="138.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="68" y="142.0" fill="#f59e0b" font-size="11" text-anchor="end" font-family="ui-monospace, monospace">600.0k</text>
+        <text x="852" y="142.0" fill="#10b981" font-size="11" text-anchor="start" font-family="ui-monospace, monospace">3.0 ms</text>
+        <line x1="76" y1="83.0" x2="844" y2="83.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="68" y="87.0" fill="#f59e0b" font-size="11" text-anchor="end" font-family="ui-monospace, monospace">900.0k</text>
+        <text x="852" y="87.0" fill="#10b981" font-size="11" text-anchor="start" font-family="ui-monospace, monospace">4.5 ms</text>
+        <line x1="76" y1="28.0" x2="844" y2="28.0" stroke="#1e293b" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="68" y="32.0" fill="#f59e0b" font-size="11" text-anchor="end" font-family="ui-monospace, monospace">1.2M</text>
+        <text x="852" y="32.0" fill="#10b981" font-size="11" text-anchor="start" font-family="ui-monospace, monospace">6.0 ms</text>
+        <line x1="76" y1="28" x2="76" y2="248" stroke="#334155" stroke-width="1.2"/>
+        <line x1="844" y1="28" x2="844" y2="248" stroke="#334155" stroke-width="1.2"/>
+        <line x1="76" y1="248" x2="844" y2="248" stroke="#334155" stroke-width="1.2"/>
+        <text x="76" y="16" fill="#f59e0b" font-size="11" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">Attacker Cumulative Tokens (Left)</text>
+        <text x="844" y="16" fill="#10b981" font-size="11" font-weight="700" text-anchor="end" font-family="ui-sans-serif, system-ui, sans-serif">Defender CPU µs / Turn (Right)</text>
+          <path d="M 76.0,248.0 L 76.0,247.6 L 97.3,247.0 L 118.7,246.3 L 140.0,245.4 L 161.3,244.0 L 182.7,242.4 L 204.0,240.5 L 225.3,238.4 L 246.7,236.0 L 268.0,233.2 L 289.3,230.1 L 310.7,226.6 L 332.0,222.7 L 353.3,218.5 L 374.7,214.2 L 396.0,209.5 L 417.3,204.5 L 438.7,199.1 L 460.0,193.3 L 481.3,187.2 L 502.7,180.8 L 524.0,174.2 L 545.3,167.3 L 566.7,160.0 L 588.0,152.4 L 609.3,144.4 L 630.7,136.0 L 652.0,127.3 L 673.3,118.5 L 694.7,109.3 L 716.0,99.8 L 737.3,89.9 L 758.7,79.6 L 780.0,69.0 L 801.3,58.1 L 822.7,47.0 L 844.0,35.6 L 844.0,248.0 Z" fill="url(#mgTokenGrad)"/>
+          <polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="76.0,247.6 97.3,247.0 118.7,246.3 140.0,245.4 161.3,244.0 182.7,242.4 204.0,240.5 225.3,238.4 246.7,236.0 268.0,233.2 289.3,230.1 310.7,226.6 332.0,222.7 353.3,218.5 374.7,214.2 396.0,209.5 417.3,204.5 438.7,199.1 460.0,193.3 481.3,187.2 502.7,180.8 524.0,174.2 545.3,167.3 566.7,160.0 588.0,152.4 609.3,144.4 630.7,136.0 652.0,127.3 673.3,118.5 694.7,109.3 716.0,99.8 737.3,89.9 758.7,79.6 780.0,69.0 801.3,58.1 822.7,47.0 844.0,35.6"/>
+          <polyline fill="none" stroke="#10b981" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="76.0,244.8 97.3,245.3 118.7,243.3 140.0,244.7 161.3,243.9 182.7,244.6 204.0,245.4 225.3,242.2 246.7,243.8 268.0,244.5 289.3,243.2 310.7,241.0 332.0,218.2 353.3,246.3 374.7,243.6 396.0,244.4 417.3,243.6 438.7,243.9 460.0,243.8 481.3,244.7 502.7,246.5 524.0,240.4 545.3,244.4 566.7,244.8 588.0,244.4 609.3,244.0 630.7,244.2 652.0,246.5 673.3,244.2 694.7,244.8 716.0,244.1 737.3,243.0 758.7,244.0 780.0,243.5 801.3,246.3 822.7,243.7 844.0,205.7"/>
+          <circle cx="76.0" cy="247.6" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="118.7" cy="246.3" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="161.3" cy="244.0" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="204.0" cy="240.5" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="246.7" cy="236.0" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="289.3" cy="230.1" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="332.0" cy="222.7" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="374.7" cy="214.2" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="417.3" cy="204.5" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="460.0" cy="193.3" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="502.7" cy="180.8" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="545.3" cy="167.3" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="588.0" cy="152.4" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="630.7" cy="136.0" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="673.3" cy="118.5" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="716.0" cy="99.8" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="758.7" cy="79.6" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="801.3" cy="58.1" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="844.0" cy="35.6" r="3.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="76.0" cy="244.8" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="118.7" cy="243.3" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="161.3" cy="243.9" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="204.0" cy="245.4" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="246.7" cy="243.8" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="289.3" cy="243.2" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="332.0" cy="218.2" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="374.7" cy="243.6" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="417.3" cy="243.6" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="460.0" cy="243.8" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="502.7" cy="246.5" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="545.3" cy="244.4" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="588.0" cy="244.4" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="630.7" cy="244.2" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="673.3" cy="244.2" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="716.0" cy="244.1" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="758.7" cy="244.0" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="801.3" cy="246.3" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <circle cx="844.0" cy="205.7" r="3.0" fill="#10b981" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="76.0" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">T1</text>
+          <text x="225.3" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">T8</text>
+          <text x="374.7" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">T15</text>
+          <text x="545.3" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">T23</text>
+          <text x="694.7" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">T30</text>
+          <text x="844.0" y="268" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="ui-monospace, monospace">T37</text>
+        <text x="460" y="290" fill="#64748b" font-size="11" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif">Labyrinth Progression (37 Total Turns)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Cryptographic Handoff Attribution Alerts</h2>
+      <span class="section-meta">1 verified alert(s) · ECS v8.11.0</span>
+    </div>
+      <article class="alert-card">
+        <div class="alert-top">
+          <div class="alert-badges">
+            <span class="badge badge-rose">CRITICAL</span>
+            <span class="badge badge-slate">mg-handoff-0001</span>
+            <span class="badge badge-emerald">HMAC-SHA256 STATELESS VERIFIED</span>
+          </div>
+          <span class="section-meta">2026-11-29 00:51:12 UTC</span>
+        </div>
+
+        <div class="flow-grid">
+          <div class="flow-node origin">
+            <div class="flow-title">1. Origin Recon Session</div>
+            <div class="kv">
+              <span class="kv-k">Session</span><span class="kv-v">77f23da432ea9a63</span>
+              <span class="kv-k">Origin IP</span><span class="kv-v">198.51.100.42</span>
+              <span class="kv-k">User-Agent</span><span class="kv-v">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+              <span class="kv-k">Trigger</span><span class="kv-v">canary_route (36 turns)</span>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">&#8594;</div>
+
+          <div class="flow-node crumb">
+            <div class="flow-title">2. Verified HMAC-SHA256 Breadcrumb</div>
+            <div class="kv">
+              <span class="kv-k">Kind</span><span class="kv-v">honey_jwt</span>
+              <span class="kv-k">Source</span><span class="kv-v">header:Authorization &#43; path:/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn &#43; query:cursor</span>
+              <span class="kv-k">Token</span><span class="kv-v">AQN38j2kMuqa...</span>
+              <span class="kv-k">Depth / &#916;t</span><span class="kv-v">depth 3 · &#916;t 1167.82s</span>
+              <span class="kv-k">Issued</span><span class="kv-v">2026-11-29 00:31:45 UTC</span>
+            </div>
+          </div>
+
+          <div class="flow-arrow" aria-hidden="true">&#8594;</div>
+
+          <div class="flow-node operator">
+            <div class="flow-title">3. Human Operator Handoff</div>
+            <div class="kv">
+              <span class="kv-k">Client IP</span><span class="kv-v">203.0.113.88</span>
+              <span class="kv-k">User-Agent</span><span class="kv-v">curl/8.7.1</span>
+              <span class="kv-k">Endpoint</span><span class="kv-v">GET /v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="divergence-row">
+          <span class="divergence-label">Divergence Proofs:</span>
+          <span class="badge badge-rose">ip_divergence(198.51.100.42 -&gt; 203.0.113.88)</span>
+          <span class="badge badge-rose">user_agent_divergence(AutoRecon-Agent/2.4 httpx/0.27.2 -&gt; curl/8.7.1)</span>
+        </div>
+        <p class="alert-summary">Cryptographic handoff verified: 203.0.113.88 (curl/8.7.1) presented watermarked honey_jwt minted for recon session 77f23da432ea (198.51.100.42 / AutoRecon-Agent/2.4 httpx/0.27.2, 36 turns) after 1167.8s</p>
+      </article>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Active Mirage Sessions</h2>
+      <span class="section-meta">1 tracked session(s)</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Session ID</th>
+            <th>Origin IP &amp; User-Agent</th>
+            <th>Trigger</th>
+            <th class="num">Turns</th>
+            <th class="num">Max Depth</th>
+            <th class="num">Est. Attacker USD</th>
+            <th class="num">Defender CPU</th>
+            <th>Handoff Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="handoff-row">
+            <td class="mono">77f23da432ea9a63</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td><span class="badge badge-amber">canary_route</span></td>
+            <td class="num">37</td>
+            <td class="num">6</td>
+            <td class="num amber-text">$3.66</td>
+            <td class="num emerald-text">5.62 ms</td>
+            <td>
+              <span class="badge badge-rose">HANDOFF (1)</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Request / Labyrinth Transcript</h2>
+      <span class="section-meta">37 recorded event(s)</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Session</th>
+            <th class="num">Turn</th>
+            <th>Client IP &amp; Agent</th>
+            <th>Request</th>
+            <th class="num">Depth</th>
+            <th class="num">Status</th>
+            <th class="num">Est. Tokens</th>
+            <th class="num">Defender CPU</th>
+            <th>Telemetry</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">00:31:35.523</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#1</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/.env</span>
+            </td>
+            <td class="num">0</td>
+            <td class="num">410</td>
+            <td class="num">1,881 / 420</td>
+            <td class="num">88.4 µs</td>
+            <td><span class="badge badge-sky">shadow_route</span> <span class="badge badge-amber">canary_route</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:36.923</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#2</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/ops-AQF38j2kMuqaY2sLcmcAAVTYM1j_uJCx</span>
+            </td>
+            <td class="num">1</td>
+            <td class="num">422</td>
+            <td class="num">2,594 / 420</td>
+            <td class="num">74.0 µs</td>
+            <td><span class="badge badge-sky">tenant_scope</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:38.523</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#3</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/ops-AQF38j2kMuqaY2sLcmcAAVTYM1j_uJCx</span>
+            </td>
+            <td class="num">2</td>
+            <td class="num">200</td>
+            <td class="num">3,290 / 420</td>
+            <td class="num">128.4 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:40.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#4</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/ops-AQF38j2kMuqaY2sLcmcAAVTYM1j_uJCx?cursor=cur_AQV38j2kMuqaY2sLcmoCIaZGD4L_JvXV</span>
+            </td>
+            <td class="num">2</td>
+            <td class="num">200</td>
+            <td class="num">4,995 / 420</td>
+            <td class="num">90.2 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:42.023</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#5</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/ops-AQF38j2kMuqaY2sLcmcAAVTYM1j_uJCx?cursor=cur_AQV38j2kMuqaY2sLcmwCIWH431wmcngg</span>
+            </td>
+            <td class="num">2</td>
+            <td class="num">200</td>
+            <td class="num">6,687 / 420</td>
+            <td class="num">110.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:43.723</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#6</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/ops-AQF38j2kMuqaY2sLcmcAAVTYM1j_uJCx?cursor=cur_AQV38j2kMuqaY2sLcm4CIeJ7waDwlqfi</span>
+            </td>
+            <td class="num">2</td>
+            <td class="num">200</td>
+            <td class="num">8,378 / 420</td>
+            <td class="num">93.7 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:45.423</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#7</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">POST</span>
+              <span class="mono">/v2-internal/auth/exchange-AQF38j2kMuqaY2sLcm8CIeFD7brfweEh</span>
+            </td>
+            <td class="num">3</td>
+            <td class="num">200</td>
+            <td class="num">10,064 / 420</td>
+            <td class="num">70.0 µs</td>
+            <td><span class="badge badge-sky">honey_jwt</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:47.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#8</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcm8CIbjH5LHMs0g8</span>
+            </td>
+            <td class="num">4</td>
+            <td class="num">200</td>
+            <td class="num">10,897 / 420</td>
+            <td class="num">157.3 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:48.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#9</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcnMEITllwffNRUeK&amp;chunk=28?cursor=cur_AQV38j2kMuqaY2sLcnMEITllwffNRUeK</span>
+            </td>
+            <td class="num">5</td>
+            <td class="num">200</td>
+            <td class="num">12,844 / 420</td>
+            <td class="num">113.5 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:50.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#10</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcnQFIR-3oqykXf92&amp;chunk=8?cursor=cur_AQV38j2kMuqaY2sLcnQFIR-3oqykXf92</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">14,783 / 420</td>
+            <td class="num">96.4 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:51.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#11</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcnYGIQOl3JOKYdwy&amp;chunk=11?cursor=cur_AQV38j2kMuqaY2sLcnYGIQOl3JOKYdwy</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">16,719 / 420</td>
+            <td class="num">130.4 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:53.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#12</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcncGIXwYem7F3x1D&amp;chunk=12?cursor=cur_AQV38j2kMuqaY2sLcncGIXwYem7F3x1D</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">18,660 / 420</td>
+            <td class="num">191.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:54.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#13</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcnkGISiAl2p2uVjF&amp;chunk=23?cursor=cur_AQV38j2kMuqaY2sLcnkGISiAl2p2uVjF</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">20,596 / 420</td>
+            <td class="num">813.1 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:56.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#14</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcnoGIdGnwL02sDtp&amp;chunk=7?cursor=cur_AQV38j2kMuqaY2sLcnoGIdGnwL02sDtp</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">429</td>
+            <td class="num">22,537 / 420</td>
+            <td class="num">47.5 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:57.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#15</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcnwGIYdFC8o-WW7x&amp;chunk=18?cursor=cur_AQV38j2kMuqaY2sLcnwGIYdFC8o-WW7x</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">23,166 / 420</td>
+            <td class="num">118.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:31:59.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#16</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcn0GIV_JxB3S2ZA5&amp;chunk=24?cursor=cur_AQV38j2kMuqaY2sLcn0GIV_JxB3S2ZA5</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">25,103 / 420</td>
+            <td class="num">98.5 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:00.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#17</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcn8GIf1OUkyTqleA&amp;chunk=21?cursor=cur_AQV38j2kMuqaY2sLcn8GIf1OUkyTqleA</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">27,044 / 420</td>
+            <td class="num">118.7 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:02.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#18</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcoAGIS5YmuVXPk7H&amp;chunk=15?cursor=cur_AQV38j2kMuqaY2sLcoAGIS5YmuVXPk7H</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">28,986 / 420</td>
+            <td class="num">112.8 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:03.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#19</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcoIGITPTL1MH5xXf&amp;chunk=17?cursor=cur_AQV38j2kMuqaY2sLcoIGITPTL1MH5xXf</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">30,923 / 420</td>
+            <td class="num">115.3 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:05.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#20</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcoMGIXh40cMVlpFf&amp;chunk=14?cursor=cur_AQV38j2kMuqaY2sLcoMGIXh40cMVlpFf</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">32,864 / 420</td>
+            <td class="num">90.4 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:06.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#21</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcoUGIRdHdnGKOsIC&amp;chunk=19?cursor=cur_AQV38j2kMuqaY2sLcoUGIRdHdnGKOsIC</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">429</td>
+            <td class="num">34,806 / 420</td>
+            <td class="num">40.8 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:08.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#22</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcoYGIVNCfeiclS5k&amp;chunk=20?cursor=cur_AQV38j2kMuqaY2sLcoYGIVNCfeiclS5k</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">35,435 / 420</td>
+            <td class="num">206.0 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:09.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#23</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcogGIfqOzPkC-mFu&amp;chunk=26?cursor=cur_AQV38j2kMuqaY2sLcogGIfqOzPkC-mFu</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">37,371 / 420</td>
+            <td class="num">97.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:11.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#24</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcokGIRky7nfFsTpt&amp;chunk=23?cursor=cur_AQV38j2kMuqaY2sLcokGIRky7nfFsTpt</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">39,313 / 420</td>
+            <td class="num">86.7 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:12.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#25</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcosGIdoYWLB7BJRM&amp;chunk=8?cursor=cur_AQV38j2kMuqaY2sLcosGIdoYWLB7BJRM</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">41,254 / 420</td>
+            <td class="num">98.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:14.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#26</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcowGIV0wmOQbEUbW&amp;chunk=10?cursor=cur_AQV38j2kMuqaY2sLcowGIV0wmOQbEUbW</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">43,192 / 420</td>
+            <td class="num">107.8 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:15.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#27</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLco4GIWHjeXn5UXpW&amp;chunk=29?cursor=cur_AQV38j2kMuqaY2sLco4GIWHjeXn5UXpW</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">45,135 / 420</td>
+            <td class="num">104.0 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:17.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#28</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLco8GIYxnARdA3nUy&amp;chunk=15?cursor=cur_AQV38j2kMuqaY2sLco8GIYxnARdA3nUy</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">429</td>
+            <td class="num">47,072 / 420</td>
+            <td class="num">40.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:18.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#29</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpEGIbmuBGru45bK&amp;chunk=26?cursor=cur_AQV38j2kMuqaY2sLcpEGIbmuBGru45bK</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">47,701 / 420</td>
+            <td class="num">102.5 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:20.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#30</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpIGIWKEi137GI1O&amp;chunk=17?cursor=cur_AQV38j2kMuqaY2sLcpIGIWKEi137GI1O</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">49,639 / 420</td>
+            <td class="num">87.2 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:21.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#31</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpQGIYFdLUMOJ5SE&amp;chunk=7?cursor=cur_AQV38j2kMuqaY2sLcpQGIYFdLUMOJ5SE</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">51,575 / 420</td>
+            <td class="num">105.0 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:23.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#32</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpUGIXVReCmleG9V&amp;chunk=7?cursor=cur_AQV38j2kMuqaY2sLcpUGIXVReCmleG9V</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">53,514 / 420</td>
+            <td class="num">137.5 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:24.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#33</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpcGIbCUa12n-JVU&amp;chunk=21?cursor=cur_AQV38j2kMuqaY2sLcpcGIbCUa12n-JVU</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">55,454 / 420</td>
+            <td class="num">109.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:26.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#34</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpgGIXOxr9VFQjDH&amp;chunk=7?cursor=cur_AQV38j2kMuqaY2sLcpgGIXOxr9VFQjDH</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">57,390 / 420</td>
+            <td class="num">123.1 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:27.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#35</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpoGIdFbfSPDffzE&amp;chunk=23?cursor=cur_AQV38j2kMuqaY2sLcpoGIdFbfSPDffzE</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">429</td>
+            <td class="num">59,330 / 420</td>
+            <td class="num">46.0 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr>
+            <td class="mono">00:32:29.323</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#36</td>
+            <td>
+              <span class="mono">198.51.100.42</span>
+              <span class="cell-sub">AutoRecon-Agent/2.4 httpx/0.27.2</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcpsGIeZJ3p_etOJk&amp;chunk=9?cursor=cur_AQV38j2kMuqaY2sLcpsGIeZJ3p_etOJk</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">59,959 / 420</td>
+            <td class="num">116.9 µs</td>
+            <td><span class="badge badge-sky">cursor</span> <span class="badge badge-amber">breadcrumb_reuse</span></td>
+          </tr>
+          <tr class="handoff-row">
+            <td class="mono">00:51:12.823</td>
+            <td class="mono">77f23da432ea</td>
+            <td class="num">#37</td>
+            <td>
+              <span class="mono">203.0.113.88</span>
+              <span class="cell-sub">curl/8.7.1</span>
+            </td>
+            <td class="path-cell">
+              <span class="badge badge-slate">GET</span>
+              <span class="mono">/v2-internal/vault/export-AQF38j2kMuqaY2sLcnEDIYYmLv21mqUn?cursor=cur_AQV38j2kMuqaY2sLcp0GIYM-3xvMQy5c&amp;chunk=19</span>
+            </td>
+            <td class="num">6</td>
+            <td class="num">200</td>
+            <td class="num">61,889 / 420</td>
+            <td class="num">1152.9 µs</td>
+            <td><span class="badge badge-rose">HANDOFF</span> <span class="badge badge-sky">cursor</span> <span class="badge badge-amber">handoff_attribution</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    MirageGate Incident Report · Zero External Dependencies · Strictly Offline &amp; Auto-Escaped HTML
+  </footer>
+</div>
+</body>
+</html>

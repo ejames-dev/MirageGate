@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MirageGate — Zero-LLM Cost-Asymmetry Tarpit &amp; Handoff Attribution Proxy</title>
+  <meta name="description" content="Zero-dependency Go L7 reverse proxy implementing an OpenAPI-shaped near-miss tarpit and HMAC-SHA256 human-handoff attribution engine.">
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #111c33;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #a78bfa;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top center, #1b1238 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 72px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: #f8fafc; }
+    .tag {
+      font-family: var(--mono); font-size: 0.75rem; padding: 2px 8px;
+      border-radius: 999px; border: 1px solid #3b2d66; background: #1d1438; color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #f8fafc; text-decoration: none; }
+    .hero { padding: 48px 0 32px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 0.78rem; color: var(--accent);
+      background: rgba(167, 139, 250, 0.12); border: 1px solid rgba(167, 139, 250, 0.35);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.02em; color: #f8fafc; }
+    .lede { font-size: 1.12rem; color: var(--muted); max-width: 780px; margin: 0 0 28px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid var(--border); background: var(--surface); color: #f8fafc;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      border-color: var(--accent); color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 32px 0;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .kpi-val { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: #f8fafc; }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-label { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    .diagram-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin: 28px 0;
+    }
+    .diagram-card img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    .diagram-cap { font-size: 0.84rem; color: var(--muted); margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    h2 { font-size: 1.45rem; margin: 44px 0 16px; color: #f8fafc; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #f8fafc; }
+    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    pre {
+      background: #040811; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.86rem; color: #cbd5e1;
+    }
+    .suite {
+      margin-top: 44px; padding: 22px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid #3b2d66;
+    }
+    .suite-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+    .suite-item { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .suite-item strong { color: #f8fafc; display: block; margin-bottom: 4px; }
+    footer {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <span>MirageGate</span>
+        <span class="tag">v0.1.0</span>
+        <span class="tag">Go · Zero Deps</span>
+      </div>
+      <div class="nav-links">
+        <a href="/demo-report.html">Live Incident Report</a>
+        <a href="https://github.com/ejames-dev/MirageGate">GitHub</a>
+        <a href="https://github.com/ejames-dev/MirageGate/releases/tag/v0.1.0">Releases</a>
+        <a href="https://oodatap.evanjames010101.workers.dev">OodaTap</a>
+        <a href="https://netdift.evanjames010101.workers.dev">NetDIFT</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Layer 2 · Perimeter Cost-Asymmetry Tarpit &amp; Attribution</div>
+      <h1>Drain attacker token budgets at ~60 µs/req and cryptographically catch human handoffs.</h1>
+      <p class="lede">
+        <strong>MirageGate</strong> is a zero-LLM, zero-external-dependency Go L7 reverse proxy. Provably
+        adversarial probes are shunted into a deterministic OpenAPI-shaped near-miss labyrinth seeded with
+        HMAC-SHA256 breadcrumbs that trigger high-confidence alerts the instant a human operator replays them.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/demo-report.html">Inspect Live 3-Actor Incident Report →</a>
+        <a class="btn" href="https://github.com/ejames-dev/MirageGate/releases/tag/v0.1.0">Download Static Binaries (v0.1.0)</a>
+        <a class="btn" href="https://github.com/ejames-dev/MirageGate">View Source on GitHub</a>
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Benchmark metrics">
+      <div class="kpi"><div class="kpi-val green">$0.00</div><div class="kpi-label">Defender LLM Cost</div></div>
+      <div class="kpi"><div class="kpi-val accent">~60 µs</div><div class="kpi-label">Mean Labyrinth CPU / Req</div></div>
+      <div class="kpi"><div class="kpi-val green">0.0%</div><div class="kpi-label">Legitimate Collateral FPR</div></div>
+      <div class="kpi"><div class="kpi-val green">100.0%</div><div class="kpi-label">Human-Handoff Recall</div></div>
+    </section>
+
+    <section class="diagram-card">
+      <img src="/architecture_preview.svg" alt="MirageGate Architecture Diagram">
+      <div class="diagram-cap">
+        <span>Safe Activation Gate → Deterministic OpenAPI Labyrinth → 5-Surface HMAC-SHA256 Breadcrumb Attribution.</span>
+        <a href="/demo-report.html">Open full zero-CDN HTML report →</a>
+      </div>
+    </section>
+
+    <h2>Core Capabilities</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Zero-Collateral Safe Activation Gate</h3>
+        <p>Hard bypass lists protect production paths and CIDRs before shunting canary routes, tampered/<code>alg:none</code> JWTs, path-scoped GraphQL introspection, WAF shunt headers, and IDOR sweeps.</p>
+      </div>
+      <div class="card">
+        <h3>Deterministic OpenAPI Near-Miss Labyrinth</h3>
+        <p>Ingests your real OpenAPI 3.x YAML/JSON spec and synthesizes realistic, idempotent multi-stage responses (Depth 0 → 4+) via HMAC-SHA256 + ChaCha8—driving quadratic attacker context inflation.</p>
+      </div>
+      <div class="card">
+        <h3>5-Surface Cryptographic Breadcrumbs</h3>
+        <p>Domain-separated 24-byte authenticated envelopes embedded across shadow routes, honey API keys, RFC 7519 HS256 Honey-JWTs, tenant headers, and pagination cursors—verifiable statelessly across restarts.</p>
+      </div>
+      <div class="card">
+        <h3>ECS v8.11.0 Telemetry &amp; Loopback Console</h3>
+        <p>Ships with a hardened loopback Admin Web Console (<code>127.0.0.1:8081</code>), live defender-vs-attacker token economics, standalone HTML incident reports, and <code>0600</code> ECS JSONL logs.</p>
+      </div>
+    </div>
+
+    <h2>Quickstart</h2>
+    <pre><code>git clone https://github.com/ejames-dev/MirageGate.git
+cd MirageGate
+
+# Run the self-contained 3-actor live demo (Legitimate + 36-turn Recon Agent + Manual curl Handoff)
+go run ./cmd/miragegate demo --keep-alive
+
+# Run the reproducible 4-cohort benchmark suite
+go run ./cmd/miragegate bench --sessions 10 --turns 30</code></pre>
+
+    <section class="suite">
+      <strong style="font-size:1.05rem;color:#f8fafc;">3-Layer Defensive AI-Security Suite</strong>
+      <div class="suite-grid">
+        <div class="suite-item">
+          <strong><a href="https://oodatap.evanjames010101.workers.dev">OodaTap (Python) →</a></strong>
+          <span style="color:var(--muted);font-size:0.88rem;">Passive TLS-free detection of autonomous &amp; hybrid human+agentic OODA loops.</span>
+        </div>
+        <div class="suite-item">
+          <strong>MirageGate (Go) — You are here</strong>
+          <span style="color:var(--muted);font-size:0.88rem;">Zero-LLM OpenAPI near-miss tarpit &amp; HMAC-SHA256 human-handoff attribution proxy.</span>
+        </div>
+        <div class="suite-item">
+          <strong><a href="https://netdift.evanjames010101.workers.dev">NetDIFT (Rust) →</a></strong>
+          <span style="color:var(--muted);font-size:0.88rem;">Network-layer DIFT lattice &amp; monotonic capability-attenuation gateway for internal AI agents.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT License · Built by <a href="https://github.com/ejames-dev">ejames-dev</a></span>
+      <span>Deployed on Cloudflare Workers Static Assets</span>
+    </footer>
+  </div>
+</body>
+</html>
